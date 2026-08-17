@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "skills": {
+    "pbi-requirements-gathering": {
+      "source": "lukasreese/powerbi-claude-skills",
+      "sourceType": "github",
+      "skillPath": "pbi-requirements-gathering/SKILL.md",
+      "computedHash": "dbe586131f1665257afd97bdd3d950a1d7a7a703799a21b2d749ea275875203f"
+    },
+    "pbip-dependency-analyzer": {
+      "source": "lukasreese/powerbi-claude-skills",
+      "sourceType": "github",
+      "skillPath": "pbip-dependency-analyzer/SKILL.md",
+      "computedHash": "95f9de0010beb5c84adaaf208804e663f90554e4287fd0eca39d0651fd68302c"
+    },
+    "power-bi-dax-optimization": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "skillPath": "skills/power-bi-dax-optimization/SKILL.md",
+      "computedHash": "e98206e9864acfbfec475a1213c2687c293f0ed9e4903b6a9dc271ff313d0944"
+    },
+    "powerbi-modeling": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "skillPath": "skills/powerbi-modeling/SKILL.md",
+      "computedHash": "b98ebe4d3876548b0a10c1c97216fdf4d50799243ffbb38158b367574bbf19f5"
+    },
+    "powerbi-report-authoring": {
+      "source": "microsoft/skills-for-fabric",
+      "sourceType": "github",
+      "skillPath": "skills/powerbi-report-authoring/SKILL.md",
+      "computedHash": "b6a39640ab3c598495c60d22cee86818edcf88a31bca7780b7ba0524ac41f7d1"
+    },
+    "powerbi-report-design": {
+      "source": "microsoft/skills-for-fabric",
+      "sourceType": "github",
+      "skillPath": "skills/powerbi-report-design/SKILL.md",
+      "computedHash": "a21664a8b1df841cd4b2f17fe724d7ebbd4b3e9eab4a70f3f461975aeecd0420"
+    }
+  }
+}
