@@ -36,6 +36,26 @@
       "sourceType": "github",
       "skillPath": "skills/powerbi-report-design/SKILL.md",
       "computedHash": "a21664a8b1df841cd4b2f17fe724d7ebbd4b3e9eab4a70f3f461975aeecd0420"
+    },
+    "direct-lake-fallback-checker": {
+      "source": "tusharkoltesimform/Powerbi-claude-tools",
+      "sourceType": "local",
+      "skillPath": ".agents/skills/direct-lake-fallback-checker/SKILL.md"
+    },
+    "direct-lake-dax-generator": {
+      "source": "tusharkoltesimform/Powerbi-claude-tools",
+      "sourceType": "local",
+      "skillPath": ".agents/skills/direct-lake-dax-generator/SKILL.md"
+    },
+    "dax-explainer": {
+      "source": "tusharkoltesimform/Powerbi-claude-tools",
+      "sourceType": "local",
+      "skillPath": ".agents/skills/dax-explainer/SKILL.md"
+    },
+    "rls-role-generator": {
+      "source": "tusharkoltesimform/Powerbi-claude-tools",
+      "sourceType": "local",
+      "skillPath": ".agents/skills/rls-role-generator/SKILL.md"
     }
   }
 }
