@@ -1,6 +1,11 @@
 {
   "version": 1,
   "skills": {
+    "db-data-discovery": {
+      "source": "tusharkoltesimform/Powerbi-claude-tools",
+      "sourceType": "local",
+      "skillPath": ".agents/skills/db-data-discovery/SKILL.md"
+    },
     "pbi-requirements-gathering": {
       "source": "lukasreese/powerbi-claude-skills",
       "sourceType": "github",

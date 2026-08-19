@@ -17,6 +17,24 @@
   - Skip phases: none
 - **Session date:** [date]
 
+### Intake
+
+- **Mode(s):** [A live model / B discovery doc / C client doc / D cold — list all that applied]
+- **Evidence sources:**
+  | Source | Detail | Read? | Caveats |
+  |--------|--------|-------|---------|
+  | Semantic model | [name — N tables, N measures, N roles] | [yes/no] | [e.g. usage data unavailable] |
+  | Discovery document | [planning/data-discovery-x.md] | [yes/no] | [e.g. §4 profiles sampled at 100k rows] |
+  | Client document | [filename, author, date] | [yes/no] | [e.g. undated, author has left] |
+- **Questions asked:** [N] (budget for mode: [N])
+- **Source conflicts:** [none / model vs. document discrepancies — see Risks]
+
+> **Provenance key:** `[model]` read from a live semantic model — *currently
+> implemented, not yet confirmed as required* · `[discovery]` from a data
+> discovery document · `[document]` from a client-supplied brief ·
+> `[stakeholder]` confirmed verbally · `[inferred]` deduced, unconfirmed.
+> Every answer below carries one.
+
 ---
 
 ## Quick Summary
