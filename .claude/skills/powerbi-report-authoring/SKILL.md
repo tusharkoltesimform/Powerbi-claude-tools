@@ -2,14 +2,15 @@
 name: powerbi-report-authoring
 description: >-
   Create and modify Power BI report files in PBIR/PBIP format using the
-  `powerbi-report-author` and `powerbi-desktop` CLIs. Use when the user wants
-  to: (1) implement an approved report spec or design brief, (2) add or edit
-  pages, visuals, filters, slicers, bookmarks, themes, or formatting, (3)
-  validate PBIR and verify rendering in Power BI Desktop. For open-ended visual
-  design, use `powerbi-report-design` first. For end-to-end requirements and
-  approval workflow, use `powerbi-report-planning` first. Triggers: "edit PBIR",
-  "create Power BI report page", "add visual to PBIP", "format report visual",
-  "validate Power BI report", "reload Desktop screenshot", "implement an approved PBIP report spec", "edit PBIR pages/visuals".
+  `powerbi-report-author` and `powerbi-desktop` CLIs, then validate and
+  screenshot the result. Use when the user says: "add a chart/visual to this
+  page", "create a Power BI report page", "add KPI cards", "add a
+  slicer/filter/bookmark", "format this visual", "edit PBIR", "add visual to
+  PBIP", "switch this report to a dark theme", "apply this theme", "validate
+  Power BI report", "reload Desktop screenshot", "implement an approved report
+  spec or design brief". Do not use for open-ended visual design decisions —
+  run `powerbi-report-design` first and build from its brief. For end-to-end
+  requirements, run `pbi-requirements-gathering` first.
 metadata:
   version: 0.1.0
 ---
@@ -42,11 +43,11 @@ definition files in the **PBIR (Power BI Report)** format used by **PBIP
 ### AVOID
 
 - Do not guess PBIR JSON from memory when CLI metadata or reference files are available.
-- Do not use only this skill for open-ended design, report planning, or Fabric report item CRUD; pair it with `powerbi-report-design`, `powerbi-report-planning`, or `powerbi-report-management`.
+- Do not use only this skill for open-ended design, report planning, or Fabric report item CRUD; pair it with `powerbi-report-design` for design decisions and `pbi-requirements-gathering` for scope.
 
 ## Quick Start Workflow
 
-0. **Plan/design routing** → for greenfield builds, read `powerbi-report-planning`
+0. **Plan/design routing** → for greenfield builds, read `pbi-requirements-gathering`
    first; for theming, visual style, layout, redesigns, or critiques, read
    `powerbi-report-design`. Return here for PBIR mechanics. Before authoring,
    use the `Design Brief:` yaml block from `_brief/report-spec.md` (or an
@@ -114,7 +115,7 @@ Use the user's intent to choose the relevant topic file(s) before editing:
 > JSON, bindings, filters, slicers, themes, formatting, navigation, bookmarks,
 > validation, Desktop reloads, and screenshots.
 >
-> Use `powerbi-report-planning` before authoring for new report/dashboard
+> Use `pbi-requirements-gathering` before authoring for new report/dashboard
 > requests, requirements gathering, dependency checks, approval, or end-to-end
 > build sequencing. Use `powerbi-report-design` for open-ended visual design,
 > redesign/restyle, brand/theme direction, chart selection, or layout critique.
@@ -414,35 +415,10 @@ availability, use [Power BI report authoring docs](https://aka.ms/Report_Authori
 
 ## The `planning/` folder
 
-**This skill implements directly and does not write to `planning/`** — the PBIR files are the deliverable. It is a *consumer* of the folder: build from the design brief rather than re-inventing design decisions someone already made and recorded.
+**This skill does not write to `planning/` — it reads it.** The built artifact is
+the deliverable.
 
-### Read it before you start
-
-`planning/` is the project's shared memory. Other skills write what they
-learned there, and this skill is expected to pick it up rather than re-derive
-it or contradict it.
-
-Before doing anything else:
-
-1. **List `planning/`.** If it doesn't exist, there's no prior context — carry on.
-2. **Read `planning/INDEX.md`** if present. It's a one-line-per-document table,
-   the cheapest way to see what already exists.
-3. **Read the documents relevant to this task** — see the table below.
-4. **Say what you found and used**, in one line. If a document exists and you
-   deliberately ignored it, say why. Silently ignoring prior work is how two
-   skills end up building contradictory things.
-
-Respect provenance labels in what you read. Documents mark findings *verified*
-vs. *inferred*, and record sample sizes and open questions. Never promote an
-inference to a fact just because it appears in a file — and never treat a
-document's open questions as answered.
-
-Documents can be stale. If one describes a model, database, or report that no
-longer matches what you can observe, **what you can observe wins** — and the
-discrepancy is worth reporting, since it means either the document is out of
-date or something changed unexpectedly.
-
-**Documents worth reading for this skill:**
+**Read first.** List `planning/`, read `INDEX.md` if present, then:
 
 | Document | Why it matters here |
 |---|---|
@@ -450,8 +426,6 @@ date or something changed unexpectedly.
 | `requirements-*.md` | the audience and the decisions the report drives; page 6 covers visual requirements |
 | `model-review-*.md` | which measures and columns actually exist to bind visuals to |
 
-### This skill does not write here
-
-Its output is the built artifact, not a document. Read the folder; don't add to
-it. If you make a decision that contradicts a planning document, say so in chat
-so the person can decide whether to update it.
+Say in one line what you found and used. What you can observe beats a stale
+document. If you make a decision that contradicts a planning document, say so in
+chat so the user can decide whether to update it.

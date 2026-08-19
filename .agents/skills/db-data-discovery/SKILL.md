@@ -1,21 +1,17 @@
 ---
 name: db-data-discovery
 description: >-
-  Explore an unfamiliar relational database via a database MCP (e.g.
-  mcp-alchemy, mcp-ohmy-sql, or any SQLAlchemy/DB-API-backed MCP server) and
-  independently work out what BI story the data can tell — before any
-  requirement, KPI, or report has been defined. Runs structure, content, and
-  relationship profiling, infers candidate facts/dimensions Kimball-style,
-  then writes a comprehensive discovery document to `planning/` that serves as
-  the input artifact for downstream skills. Use this FIRST, ahead of
-  `pbi-requirements-gathering` or `powerbi-modeling`, whenever the client or
-  user says things like "we just have a database, not sure what's useful in
-  it", "can you look at our data and tell us what we could build", "we don't
-  know what we want yet", "just poke around and see what's there", or hands
-  over DB credentials/a connection with no brief. Produces entities found,
-  data quality flags, and ranked candidate BI themes — NOT a formal
-  requirements doc or a build. Do not use when the user already knows what
-  they want built — go straight to those skills instead.
+  Explore an unfamiliar database read-only and work out what BI it could
+  support; writes a discovery document to `planning/`. Use this FIRST, before
+  `pbi-requirements-gathering` or `powerbi-modeling`, when the user says: "we
+  just have a database, not sure what's useful in it", "can you look at our
+  data and tell us what we could build", "we don't know what we want yet",
+  "just poke around and see what's there", "explore this database", "what
+  could we build from this data", "what BI themes does this support", "profile
+  this database" — or hands over DB credentials or a connection string with no
+  brief. Produces entities found, data quality flags, and ranked candidate BI
+  themes. Do not use when the user already knows what they want built: use
+  `pbi-requirements-gathering` or `powerbi-modeling` instead.
 metadata:
   version: 0.3.0
 ---
@@ -436,101 +432,26 @@ multi-MCP orchestration.
 ---
 
 ## The `planning/` folder
-This skill already writes its document in Phase 6 — the rules here define the shared conventions it follows (header, index, no-overwrite) and what it should read on the way in.
 
-### Read it before you start
+`planning/` is the project's shared memory. **Read it before starting; write your
+output there.** Full conventions — provenance header, `INDEX.md` format,
+staleness and no-overwrite rules — are in
+[`references/planning-folder.md`](references/planning-folder.md). Read that
+before your first write in a session.
 
-`planning/` is the project's shared memory. Other skills write what they
-learned there, and this skill is expected to pick it up rather than re-derive
-it or contradict it.
-
-Before doing anything else:
-
-1. **List `planning/`.** If it doesn't exist, there's no prior context — carry on.
-2. **Read `planning/INDEX.md`** if present. It's a one-line-per-document table,
-   the cheapest way to see what already exists.
-3. **Read the documents relevant to this task** — see the table below.
-4. **Say what you found and used**, in one line. If a document exists and you
-   deliberately ignored it, say why. Silently ignoring prior work is how two
-   skills end up building contradictory things.
-
-Respect provenance labels in what you read. Documents mark findings *verified*
-vs. *inferred*, and record sample sizes and open questions. Never promote an
-inference to a fact just because it appears in a file — and never treat a
-document's open questions as answered.
-
-Documents can be stale. If one describes a model, database, or report that no
-longer matches what you can observe, **what you can observe wins** — and the
-discrepancy is worth reporting, since it means either the document is out of
-date or something changed unexpectedly.
-
-**Documents worth reading for this skill:**
+**Read first.** List `planning/`, read `INDEX.md` if present, then:
 
 | Document | Why it matters here |
 |---|---|
 | `requirements-*.md` | an earlier requirements doc narrows what's worth profiling — read it and say so |
 | `model-review-*.md` | a model already exists over this source; note overlap rather than proposing it fresh |
 
-### Write your output here
+Say in one line what you found and used. What you can observe beats a stale
+document.
 
-```
-planning/data-discovery-<database>.md
-```
+**Write to** `planning/data-discovery-<database>.md` — create `planning/` if absent. **Never
+overwrite:** an existing name becomes `-2`, `-3`, and say so.
 
-Create `planning/` in the project root if it doesn't exist. Slugify the name
-part (lowercase, hyphens).
-
-### Never overwrite
-
-If the target filename exists, write `-2`, `-3` etc. and say the previous
-version was preserved. These documents are a record of what was known when;
-overwriting destroys that.
-
-### Every document starts with this header
-
-```markdown
-> **Written by:** `db-data-discovery` · **Date:** <YYYY-MM-DD>
-> **Based on:** <the evidence used — live model, database via MCP, planning/x.md, client brief>
-> **Status:** <draft / reviewed with user / superseded by planning/y.md>
-> **Related:** <sibling planning/ documents>
-```
-
-Without that header a reader can't tell how much to trust the contents or
-whether something newer has replaced it.
-
-### Update the index
-
-Append one line to `planning/INDEX.md` (create it with this header if absent):
-
-```markdown
-# Planning Index
-
-| Date | Document | Written by | Status | Summary |
-|------|----------|------------|--------|---------|
-```
-
-One line, one document, newest last. This is what the next skill — and the
-person running it — reads first.
-
-### Tell the user — before and after
-
-**Never write silently.** A file the user doesn't know exists is worse than no
-file: they will re-ask for the work, and a later skill will find a document
-nobody has reviewed and treat it as agreed.
-
-**Before writing**, say so in one line, naming the path:
-
-> *"Writing this up to `planning/<the-file>.md`."*
-
-If this skill only writes conditionally, this is also the moment to say *why*
-it warrants a document rather than an inline answer.
-
-**After writing**, confirm with:
-
-- the **path**, so they can open it
-- a **3–5 line summary** — the headline finding and the biggest open item
-- **what else changed** — the index line added, or a prior version preserved
-- the **suggested next step**, naming the skill and the scope
-
-Never paste the whole document back into chat. Writing it to disk was the
-point; repeating it burns the context the file exists to save.
+**Tell the user before and after.** Before: name the path you're about to write.
+After: the path, a 3–5 line summary, what else changed, and the suggested next
+step. Never write silently; never paste the whole document into chat.

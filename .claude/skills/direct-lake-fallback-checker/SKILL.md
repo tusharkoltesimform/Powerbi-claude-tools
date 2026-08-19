@@ -2,17 +2,17 @@
 name: direct-lake-fallback-checker
 description: >-
   Diagnose why a Fabric/Power BI Direct Lake semantic model falls back to
-  DirectQuery (Direct Lake on SQL) or hard-errors (Direct Lake on OneLake).
-  Detects the Direct Lake flavor first, then audits TMDL/model metadata, pasted
-  DMV output, or a live connection for fallback causes, capacity guardrail
-  breaches, and unsupported objects, and maps each finding to a fix. Triggers:
-  "why is my Direct Lake model slow", "check for DirectQuery fallback", "is my
-  semantic model falling back", "Direct Lake guardrails", "DirectLakeBehavior",
-  "fallback reason", "TABLETRAITS", "DirectLakeFallbackInfo", "Direct Lake
-  refresh failed with warning", "too many parquet files / row groups", "Direct
-  Lake on OneLake vs SQL", "audit my Direct Lake model before production".
-  Not for DAX performance rewriting, report authoring, or general star-schema
-  modeling.
+  DirectQuery (Direct Lake on SQL) or hard-errors (Direct Lake on OneLake),
+  auditing TMDL, DMV output, or a live connection for fallback causes,
+  guardrail breaches, and unsupported objects. Use when the user says: "why is
+  my Direct Lake model slow", "check for DirectQuery fallback", "is my
+  semantic model falling back", "Direct Lake guardrails",
+  "DirectLakeBehavior", "fallback reason", "TABLETRAITS",
+  "DirectLakeFallbackInfo", "Direct Lake refresh failed with warning", "too
+  many parquet files / row groups", "Direct Lake on OneLake vs SQL", "audit my
+  Direct Lake model before production". Do not use for: rewriting DAX for
+  performance (use `direct-lake-dax-generator`), report authoring, or general
+  star-schema modelling (use `powerbi-modeling`).
 metadata:
   version: 0.1.0
 ---
@@ -229,35 +229,14 @@ refresh. A model that looks "not framed" is often here.
 ---
 
 ## The `planning/` folder
-An audit is a point-in-time record used to decide whether to ship. Write it down with the date and the model state it reflects, so a later re-run can be compared against it.
 
-### Read it before you start
+`planning/` is the project's shared memory. **Read it before starting; write your
+output there.** Full conventions — provenance header, `INDEX.md` format,
+staleness and no-overwrite rules — are in
+[`references/planning-folder.md`](references/planning-folder.md). Read that
+before your first write in a session.
 
-`planning/` is the project's shared memory. Other skills write what they
-learned there, and this skill is expected to pick it up rather than re-derive
-it or contradict it.
-
-Before doing anything else:
-
-1. **List `planning/`.** If it doesn't exist, there's no prior context — carry on.
-2. **Read `planning/INDEX.md`** if present. It's a one-line-per-document table,
-   the cheapest way to see what already exists.
-3. **Read the documents relevant to this task** — see the table below.
-4. **Say what you found and used**, in one line. If a document exists and you
-   deliberately ignored it, say why. Silently ignoring prior work is how two
-   skills end up building contradictory things.
-
-Respect provenance labels in what you read. Documents mark findings *verified*
-vs. *inferred*, and record sample sizes and open questions. Never promote an
-inference to a fact just because it appears in a file — and never treat a
-document's open questions as answered.
-
-Documents can be stale. If one describes a model, database, or report that no
-longer matches what you can observe, **what you can observe wins** — and the
-discrepancy is worth reporting, since it means either the document is out of
-date or something changed unexpectedly.
-
-**Documents worth reading for this skill:**
+**Read first.** List `planning/`, read `INDEX.md` if present, then:
 
 | Document | Why it matters here |
 |---|---|
@@ -265,66 +244,12 @@ date or something changed unexpectedly.
 | `model-review-*.md` | prior structural findings; don't re-report them as new |
 | `dax-optimization-*.md` | a measure may already have been flagged or rewritten |
 
-### Write your output here
+Say in one line what you found and used. What you can observe beats a stale
+document.
 
-```
-planning/direct-lake-audit-<model>.md
-```
+**Write to** `planning/direct-lake-audit-<model>.md` — create `planning/` if absent. **Never
+overwrite:** an existing name becomes `-2`, `-3`, and say so.
 
-Create `planning/` in the project root if it doesn't exist. Slugify the name
-part (lowercase, hyphens).
-
-### Never overwrite
-
-If the target filename exists, write `-2`, `-3` etc. and say the previous
-version was preserved. These documents are a record of what was known when;
-overwriting destroys that.
-
-### Every document starts with this header
-
-```markdown
-> **Written by:** `direct-lake-fallback-checker` · **Date:** <YYYY-MM-DD>
-> **Based on:** <the evidence used — live model, database via MCP, planning/x.md, client brief>
-> **Status:** <draft / reviewed with user / superseded by planning/y.md>
-> **Related:** <sibling planning/ documents>
-```
-
-Without that header a reader can't tell how much to trust the contents or
-whether something newer has replaced it.
-
-### Update the index
-
-Append one line to `planning/INDEX.md` (create it with this header if absent):
-
-```markdown
-# Planning Index
-
-| Date | Document | Written by | Status | Summary |
-|------|----------|------------|--------|---------|
-```
-
-One line, one document, newest last. This is what the next skill — and the
-person running it — reads first.
-
-### Tell the user — before and after
-
-**Never write silently.** A file the user doesn't know exists is worse than no
-file: they will re-ask for the work, and a later skill will find a document
-nobody has reviewed and treat it as agreed.
-
-**Before writing**, say so in one line, naming the path:
-
-> *"Writing this up to `planning/<the-file>.md`."*
-
-If this skill only writes conditionally, this is also the moment to say *why*
-it warrants a document rather than an inline answer.
-
-**After writing**, confirm with:
-
-- the **path**, so they can open it
-- a **3–5 line summary** — the headline finding and the biggest open item
-- **what else changed** — the index line added, or a prior version preserved
-- the **suggested next step**, naming the skill and the scope
-
-Never paste the whole document back into chat. Writing it to disk was the
-point; repeating it burns the context the file exists to save.
+**Tell the user before and after.** Before: name the path you're about to write.
+After: the path, a 3–5 line summary, what else changed, and the suggested next
+step. Never write silently; never paste the whole document into chat.

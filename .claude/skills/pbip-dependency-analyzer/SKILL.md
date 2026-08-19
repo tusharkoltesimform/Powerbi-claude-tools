@@ -1,6 +1,17 @@
 ---
 name: pbip-dependency-analyzer
-description: "Power BI PBIP Dependency Analyzer. Analyzes all Power BI Project (.pbip) files, TMDL exports, and semantic model definitions to map dependencies between measures, columns, tables, M/Power Query, relationships, and report visuals. Use this skill EVERY TIME the user asks to: find unused measures or columns, analyze dependencies, clean up a data model, check what would break if something is deleted, perform impact analysis, identify orphaned objects, audit model quality, or asks 'what can I delete'. Also trigger when the user uploads .pbip files, model.bim files, TMDL exports, or report.json files and wants to understand their structure or dependencies. Trigger phrases include: 'analyze dependencies', 'find unused', 'what can I delete', 'clean up model', 'impact analysis', 'dependency check', 'unused measures', 'unused columns', 'orphaned objects', 'model audit', 'PBIP analysis'."
+description: >-
+  Map dependencies across a Power BI project (.pbip, model.bim, TMDL,
+  report.json) between measures, columns, tables, M/Power Query,
+  relationships, and report visuals — then report what is unused and what
+  would break if deleted. Use when the user says: "analyze dependencies",
+  "find unused measures", "find unused columns", "what can I delete", "is this
+  measure used anywhere", "clean up my model", "impact analysis", "dependency
+  check", "orphaned objects", "model audit", "PBIP analysis", "what would
+  break if I deleted X" — or uploads .pbip/model.bim/TMDL/report.json files
+  and wants their structure explained. Do not use to change the model: this
+  skill only analyses and reports.
+
 ---
 
 # Power BI PBIP Dependency Analyzer
@@ -322,35 +333,14 @@ When the user asks a specific question like "can I delete measure X", skip the f
 ---
 
 ## The `planning/` folder
-A deletion recommendation is acted on later, often by someone else, so it needs to exist as a durable document rather than a chat message. Record what was analysed, what is safe, and what is uncertain.
 
-### Read it before you start
+`planning/` is the project's shared memory. **Read it before starting; write your
+output there.** Full conventions — provenance header, `INDEX.md` format,
+staleness and no-overwrite rules — are in
+[`references/planning-folder.md`](references/planning-folder.md). Read that
+before your first write in a session.
 
-`planning/` is the project's shared memory. Other skills write what they
-learned there, and this skill is expected to pick it up rather than re-derive
-it or contradict it.
-
-Before doing anything else:
-
-1. **List `planning/`.** If it doesn't exist, there's no prior context — carry on.
-2. **Read `planning/INDEX.md`** if present. It's a one-line-per-document table,
-   the cheapest way to see what already exists.
-3. **Read the documents relevant to this task** — see the table below.
-4. **Say what you found and used**, in one line. If a document exists and you
-   deliberately ignored it, say why. Silently ignoring prior work is how two
-   skills end up building contradictory things.
-
-Respect provenance labels in what you read. Documents mark findings *verified*
-vs. *inferred*, and record sample sizes and open questions. Never promote an
-inference to a fact just because it appears in a file — and never treat a
-document's open questions as answered.
-
-Documents can be stale. If one describes a model, database, or report that no
-longer matches what you can observe, **what you can observe wins** — and the
-discrepancy is worth reporting, since it means either the document is out of
-date or something changed unexpectedly.
-
-**Documents worth reading for this skill:**
+**Read first.** List `planning/`, read `INDEX.md` if present, then:
 
 | Document | Why it matters here |
 |---|---|
@@ -358,66 +348,12 @@ date or something changed unexpectedly.
 | `measure-documentation-*.md` | explains what a measure is for, which changes whether removing it is safe |
 | `rls-design-*.md` | security objects can look orphaned while being load-bearing |
 
-### Write your output here
+Say in one line what you found and used. What you can observe beats a stale
+document.
 
-```
-planning/dependency-analysis-<project>.md
-```
+**Write to** `planning/dependency-analysis-<project>.md` — create `planning/` if absent. **Never
+overwrite:** an existing name becomes `-2`, `-3`, and say so.
 
-Create `planning/` in the project root if it doesn't exist. Slugify the name
-part (lowercase, hyphens).
-
-### Never overwrite
-
-If the target filename exists, write `-2`, `-3` etc. and say the previous
-version was preserved. These documents are a record of what was known when;
-overwriting destroys that.
-
-### Every document starts with this header
-
-```markdown
-> **Written by:** `pbip-dependency-analyzer` · **Date:** <YYYY-MM-DD>
-> **Based on:** <the evidence used — live model, database via MCP, planning/x.md, client brief>
-> **Status:** <draft / reviewed with user / superseded by planning/y.md>
-> **Related:** <sibling planning/ documents>
-```
-
-Without that header a reader can't tell how much to trust the contents or
-whether something newer has replaced it.
-
-### Update the index
-
-Append one line to `planning/INDEX.md` (create it with this header if absent):
-
-```markdown
-# Planning Index
-
-| Date | Document | Written by | Status | Summary |
-|------|----------|------------|--------|---------|
-```
-
-One line, one document, newest last. This is what the next skill — and the
-person running it — reads first.
-
-### Tell the user — before and after
-
-**Never write silently.** A file the user doesn't know exists is worse than no
-file: they will re-ask for the work, and a later skill will find a document
-nobody has reviewed and treat it as agreed.
-
-**Before writing**, say so in one line, naming the path:
-
-> *"Writing this up to `planning/<the-file>.md`."*
-
-If this skill only writes conditionally, this is also the moment to say *why*
-it warrants a document rather than an inline answer.
-
-**After writing**, confirm with:
-
-- the **path**, so they can open it
-- a **3–5 line summary** — the headline finding and the biggest open item
-- **what else changed** — the index line added, or a prior version preserved
-- the **suggested next step**, naming the skill and the scope
-
-Never paste the whole document back into chat. Writing it to disk was the
-point; repeating it burns the context the file exists to save.
+**Tell the user before and after.** Before: name the path you're about to write.
+After: the path, a 3–5 line summary, what else changed, and the suggested next
+step. Never write silently; never paste the whole document into chat.
