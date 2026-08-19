@@ -333,7 +333,25 @@ Append one line to `planning/INDEX.md` (create it with this header if absent):
 One line, one document, newest last. This is what the next skill — and the
 person running it — reads first.
 
-### Report the path, don't paste the document
+### Tell the user — before and after
 
-Say where it is and give a 3–5 line summary in chat. The document is on disk;
-that's the point of writing it.
+**Never write silently.** A file the user doesn't know exists is worse than no
+file: they will re-ask for the work, and a later skill will find a document
+nobody has reviewed and treat it as agreed.
+
+**Before writing**, say so in one line, naming the path:
+
+> *"Writing this up to `planning/<the-file>.md`."*
+
+If this skill only writes conditionally, this is also the moment to say *why*
+it warrants a document rather than an inline answer.
+
+**After writing**, confirm with:
+
+- the **path**, so they can open it
+- a **3–5 line summary** — the headline finding and the biggest open item
+- **what else changed** — the index line added, or a prior version preserved
+- the **suggested next step**, naming the skill and the scope
+
+Never paste the whole document back into chat. Writing it to disk was the
+point; repeating it burns the context the file exists to save.

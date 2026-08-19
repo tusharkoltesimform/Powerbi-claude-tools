@@ -107,10 +107,19 @@ newer has replaced it.
 | 2026-08-19 | requirements-sales-performance.md | pbi-requirements-gathering | reviewed with user | Mode B; 9 questions; 2 red flags on data ownership |
 ```
 
-### The path gets reported, not the document
+### You're told before and after — never silently
 
-Skills tell you where the file is and give a short summary. They don't paste the
-whole thing back into chat — writing it to disk was the point.
+**Before writing**, the skill says so and names the path. If it's one of the
+conditional writers, it also says why this warrants a document rather than an
+inline answer.
+
+**After writing**, you get the path, a 3–5 line summary, what else changed (the
+index line, a preserved prior version), and the suggested next step.
+
+You never get the whole document pasted back into chat — writing it to disk was
+the point. And a skill never writes silently: a file you don't know about is
+worse than no file, because you'd re-ask for the work and a later skill would
+find a document nobody had reviewed and treat it as agreed.
 
 ---
 

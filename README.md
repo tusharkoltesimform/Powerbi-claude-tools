@@ -68,7 +68,7 @@ data can even support what's being discussed.
 >
 > "Explore this database and write up what BI themes it could support."
 
-> **Needs a database MCP server.** See [Setting up the database MCP](#setting-up-the-database-mcp)
+> **Needs a database MCP server.** See [Database MCP setup](#2-database-mcp--for-db-data-discovery)
 > below — `mcp-alchemy` is the recommended one and covers PostgreSQL, MySQL/MariaDB,
 > SQL Server, Oracle, and SQLite through a single connection string.
 
@@ -414,6 +414,145 @@ You:    "Design and build an executive dashboard for this."
 
 ---
 
+## Requirements — what to install and configure
+
+**Most of these skills need nothing beyond Claude Code.** They're instructions, not programs.
+Six of the eleven work immediately on files already in your project. The rest need one
+external piece each, listed below.
+
+### Baseline
+
+| | Needed for | Check |
+|---|---|---|
+| **Claude Code** | everything | `claude --version` |
+| **Node.js 20+** | installing skills (`npx skills`), and the report-authoring CLIs | `node --version` |
+| **Git** | installing skills from GitHub | `git --version` |
+
+Node.js: `winget install OpenJS.NodeJS.LTS` (Windows) · `brew install node` (macOS) · distro
+package or [nodesource](https://github.com/nodesource/distributions) (Linux).
+
+### What each skill needs
+
+| Skill | Requirement | Without it |
+|---|---|---|
+| 1. `db-data-discovery` | **database MCP** (`mcp-alchemy`) | can't run at all — it says so and stops |
+| 2. `pbi-requirements-gathering` | Power BI MCP *(optional)* | works fine; loses Mode A (reading a live model), falls back to modes B/C/D |
+| 3. `powerbi-modeling` | **Power BI Modeling MCP** | can't inspect or change a live model |
+| 4. `rls-role-generator` | nothing required; MCP or TMDL files help | works from a described model; can't audit for leaks without seeing it |
+| 5. `power-bi-dax-optimization` | nothing — paste the DAX | full function |
+| 6. `direct-lake-dax-generator` | nothing required; Fabric access helps | can write DAX; can't verify against the real model |
+| 7. `direct-lake-fallback-checker` | TMDL/DMV output, **or** XMLA/MCP connection | can still audit pasted DMV output or TMDL files |
+| 8. `powerbi-report-design` | nothing — it writes a design brief | full function |
+| 9. `powerbi-report-authoring` | **two CLIs** (below) + Power BI Desktop for screenshots | can't write or validate PBIR files |
+| 10. `pbip-dependency-analyzer` | nothing — reads `.pbip`/TMDL files from disk | full function |
+| 11. `dax-explainer` | nothing; TMDL files or MCP make it much better | explains the formula, but can't check hidden model influences |
+
+**Fully self-contained** (5, 8, 10 — plus 4, 6, 11 in reduced form): paste DAX or point at
+project files and go. **Everything else** needs one of the three setups below.
+
+---
+
+### 1. Power BI Modeling MCP
+
+Needed by `powerbi-modeling`; unlocks Mode A in `pbi-requirements-gathering` and live-model
+checks in `rls-role-generator`, `dax-explainer`, and `direct-lake-fallback-checker`.
+
+Microsoft ships this as a **VS Code extension** (`analysis-services.powerbi-modeling-mcp`)
+that bundles the server executable. Install the extension, then register the bundled
+executable with Claude Code. A working Windows configuration looks like this:
+
+```json
+{
+  "powerbi-mcp-server": {
+    "type": "stdio",
+    "command": "C:\\Users\\<you>\\.vscode\\extensions\\analysis-services.powerbi-modeling-mcp-0.4.0-win32-x64\\server\\powerbi-modeling-mcp.exe",
+    "args": ["--start"],
+    "env": {}
+  }
+}
+```
+
+Adjust the version and platform in the path to match what you installed. Add it with:
+
+```bash
+claude mcp add powerbi-mcp-server -- "<path-to>/powerbi-modeling-mcp.exe" --start
+```
+
+Then **open your model in Power BI Desktop** — the server connects to the running instance,
+so nothing works until a model is actually loaded.
+
+### 2. Database MCP — for `db-data-discovery`
+
+The skill is MCP-agnostic and discovers whatever database tools are in your session.
+**`mcp-alchemy`** is the recommended one: SQLAlchemy-backed, so a single connection string
+covers PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, SQLite, and other SQLAlchemy dialects.
+
+```bash
+claude mcp add db \
+  --env DB_URL="postgresql://readonly_user:password@host:5432/dbname" \
+  -- uvx --from mcp-alchemy mcp-alchemy
+```
+
+| Engine | `DB_URL` |
+|---|---|
+| PostgreSQL | `postgresql://user:pass@host:5432/dbname` |
+| MySQL / MariaDB | `mysql+pymysql://user:pass@host:3306/dbname` |
+| SQL Server | `mssql+pymssql://user:pass@host:1433/dbname` |
+| Oracle | `oracle+oracledb://user:pass@host:1521/?service_name=svc` |
+| SQLite | `sqlite:///path/to/file.db` |
+
+> **Use a read-only database user.** The skill restricts itself to `SELECT`, uses catalog
+> views instead of `COUNT(*)`, bounds every query, and escalates before anything expensive —
+> but a read-only account is the guarantee that doesn't depend on the skill behaving.
+> Alternatives if `mcp-alchemy` doesn't cover your engine: `mcp-ohmy-sql` (similar breadth,
+> better multi-schema handling) or Legion's `db-mcp-server` (adds BigQuery, Redshift,
+> CockroachDB). Install one, not several.
+
+`uvx` comes with [uv](https://docs.astral.sh/uv/): `winget install astral-sh.uv` or
+`curl -LsSf https://astral.sh/uv/install.sh | sh`.
+
+### 3. Report-authoring CLIs — for `powerbi-report-authoring`
+
+Two Microsoft CLIs, installed globally via npm:
+
+```bash
+npm install -g @microsoft/powerbi-report-authoring-cli@latest \
+               @microsoft/powerbi-desktop-bridge-cli@latest
+```
+
+Confirm both are on `PATH`:
+
+```bash
+powerbi-report-author --version
+powerbi-desktop --version
+```
+
+You also need **Power BI Desktop** installed, and your report saved in **PBIP format**
+(File → Save As → `.pbip`, or enable *Power BI Project* under Preview features). The skill
+edits PBIR files on disk and uses the desktop bridge to reload and screenshot the result —
+without PBIP there are no files to edit.
+
+### Optional extras
+
+| | Adds | Install |
+|---|---|---|
+| **Microsoft Learn MCP** | current official docs for `powerbi-modeling` and the Direct Lake skills | `claude mcp add --transport http mslearn https://learn.microsoft.com/api/mcp` |
+| **Fabric MCP** | Fabric workspace/lakehouse operations alongside the Direct Lake skills | `pip install ms-fabric-mcp-server`, then register the installed executable |
+| **Tabular Editor** | round-tripping TMDL role files written by `rls-role-generator` | [tabulareditor.com](https://tabulareditor.com/) |
+| **DAX Studio** | benchmarking the rewrites from the DAX skills | [daxstudio.org](https://daxstudio.org/) |
+
+### Verify your setup
+
+```bash
+claude mcp list      # which MCP servers are connected
+npx skills list      # which skills are installed in this project
+```
+
+If a skill needs something that isn't there, it tells you what's missing and what it can
+still do without it — it won't fail silently or improvise a workaround.
+
+---
+
 ## How to install these skills in your own project
 
 These skills are installed using the [`skills` CLI](https://www.npmjs.com/package/skills),
@@ -496,52 +635,6 @@ npx skills list
 
 # Remove a skill
 npx skills remove <skill-name>
-```
-
----
-
-## MCP servers these skills use
-
-Most skills work with no setup. Three of them talk to something external:
-
-| Skill | Needs | Why |
-|---|---|---|
-| `db-data-discovery` | a **database MCP** (e.g. `mcp-alchemy`) | to read the source database |
-| `pbi-requirements-gathering` | Power BI MCP *(optional)* | Mode A — reads an existing semantic model if one is open |
-| `powerbi-modeling` | Power BI Modeling MCP | to inspect and change the live model |
-
-### Setting up the database MCP
-
-`db-data-discovery` is MCP-agnostic — it discovers whatever database tools are available in
-your session. **`mcp-alchemy`** is the recommended one: it's SQLAlchemy-backed, so a single
-connection string covers PostgreSQL, MySQL/MariaDB, SQL Server, Oracle, SQLite, and other
-SQLAlchemy dialects.
-
-```bash
-claude mcp add db \
-  --env DB_URL="postgresql://readonly_user:password@host:5432/dbname" \
-  -- uvx --from mcp-alchemy mcp-alchemy
-```
-
-Connection string formats for other engines:
-
-| Engine | `DB_URL` |
-|---|---|
-| PostgreSQL | `postgresql://user:pass@host:5432/dbname` |
-| MySQL / MariaDB | `mysql+pymysql://user:pass@host:3306/dbname` |
-| SQL Server | `mssql+pymssql://user:pass@host:1433/dbname` |
-| Oracle | `oracle+oracledb://user:pass@host:1521/?service_name=svc` |
-| SQLite | `sqlite:///path/to/file.db` |
-
-> **Use a read-only database user.** The skill restricts itself to `SELECT` and never issues
-> writes or DDL, but a read-only account is the guarantee that matters. Alternatives if
-> `mcp-alchemy` doesn't cover your engine: `mcp-ohmy-sql` (similar breadth, better
-> multi-schema handling) or Legion's `db-mcp-server` (adds BigQuery, Redshift, CockroachDB).
-
-Verify it's connected:
-
-```bash
-claude mcp list
 ```
 
 ---
