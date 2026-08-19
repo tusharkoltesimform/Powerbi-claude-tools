@@ -336,20 +336,50 @@ the lifecycle** — it's listed last only because it isn't tied to a particular 
 You don't have to use them in order or all of them — just describe what you need in plain
 language, and Claude will use whichever skill fits.
 
-### The `planning/` folder
+### The `planning/` folder — the project's shared memory
 
-Skills #1 and #2 both write their output into a `planning/` folder in your project, so a
-project's evidence chain lives in one place and each skill can pick up where the last left
-off:
+**Every skill that produces a plan, report, analysis, or design writes it into a `planning/`
+folder in your project — and reads what's already there before it starts.** Skills that
+build things directly (the model, the report files) only read it.
+
+That's what lets one skill say *"I've read the discovery document, so I'll skip the data
+questions"* instead of starting from zero — and lets you come back weeks later and find out
+what was decided and why.
 
 ```
 planning/
-├── data-discovery-salesdb.md      ← written by db-data-discovery
-└── requirements-sales-report.md   ← written by pbi-requirements-gathering
+├── INDEX.md                            ← one line per document; read this first
+├── data-discovery-erpdb.md              ← db-data-discovery
+├── requirements-sales-report.md         ← pbi-requirements-gathering
+├── design-brief-exec-dashboard.md       ← powerbi-report-design
+├── model-review-sales.md                ← powerbi-modeling (review mode)
+├── rls-design-sales.md                  ← rls-role-generator (design; TMDL still goes to the model)
+├── dax-optimization-sales-measures.md   ← power-bi-dax-optimization / direct-lake-dax-generator
+├── direct-lake-audit-sales.md           ← direct-lake-fallback-checker
+├── dependency-analysis-salesproj.md     ← pbip-dependency-analyzer
+└── measure-documentation-sales.md       ← dax-explainer
 ```
 
-Neither skill overwrites an existing file — it writes `-2`, `-3` and tells you the previous
-version was kept.
+The rules every skill follows:
+
+- **Reads `INDEX.md` and the relevant documents first**, and says in one line what it found
+  and used.
+- **Never overwrites** — an existing name becomes `-2`, `-3`, and it tells you the previous
+  version was kept. These files are a record of what was known when.
+- **Every document carries a provenance header** — which skill wrote it, when, based on what
+  evidence, and its status (`draft` / `reviewed with user` / `superseded by …`).
+- **Respects labels in what it reads** — findings marked *inferred* don't get promoted to
+  facts, and open questions don't get treated as answered.
+- **Observation beats documentation** — if a document no longer matches the live model or
+  database, what the skill can actually observe wins, and it reports the discrepancy.
+- **Reports the path, not the document** — you get the file location and a short summary,
+  not the whole thing pasted into chat.
+
+You don't create or manage the folder; the skills do. It's plain markdown — read it, edit
+it, commit it, send it to a client. Correcting a document means later skills use your
+correction.
+
+📄 **Full convention, including which skills write vs. only read: [`PLANNING.md`](PLANNING.md)**
 
 ### A worked example, end to end
 

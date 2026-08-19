@@ -409,3 +409,49 @@ patterns. It does not replace Desktop reload and screenshot review.
 
 For Microsoft Learn setup guidance, support constraints, and feature
 availability, use [Power BI report authoring docs](https://aka.ms/Report_Authoring_skill_LearnDocs).
+
+---
+
+## The `planning/` folder
+
+**This skill implements directly and does not write to `planning/`** — the PBIR files are the deliverable. It is a *consumer* of the folder: build from the design brief rather than re-inventing design decisions someone already made and recorded.
+
+### Read it before you start
+
+`planning/` is the project's shared memory. Other skills write what they
+learned there, and this skill is expected to pick it up rather than re-derive
+it or contradict it.
+
+Before doing anything else:
+
+1. **List `planning/`.** If it doesn't exist, there's no prior context — carry on.
+2. **Read `planning/INDEX.md`** if present. It's a one-line-per-document table,
+   the cheapest way to see what already exists.
+3. **Read the documents relevant to this task** — see the table below.
+4. **Say what you found and used**, in one line. If a document exists and you
+   deliberately ignored it, say why. Silently ignoring prior work is how two
+   skills end up building contradictory things.
+
+Respect provenance labels in what you read. Documents mark findings *verified*
+vs. *inferred*, and record sample sizes and open questions. Never promote an
+inference to a fact just because it appears in a file — and never treat a
+document's open questions as answered.
+
+Documents can be stale. If one describes a model, database, or report that no
+longer matches what you can observe, **what you can observe wins** — and the
+discrepancy is worth reporting, since it means either the document is out of
+date or something changed unexpectedly.
+
+**Documents worth reading for this skill:**
+
+| Document | Why it matters here |
+|---|---|
+| `design-brief-*.md` | **read this first** — it is this skill's build contract: tone, layout, chart types, colours, typography |
+| `requirements-*.md` | the audience and the decisions the report drives; page 6 covers visual requirements |
+| `model-review-*.md` | which measures and columns actually exist to bind visuals to |
+
+### This skill does not write here
+
+Its output is the built artifact, not a document. Read the folder; don't add to
+it. If you make a decision that contradicts a planning document, say so in chat
+so the person can decide whether to update it.

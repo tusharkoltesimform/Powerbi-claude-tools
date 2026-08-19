@@ -225,3 +225,88 @@ Also check whether automatic updates are suspended: Power BI suspends the
 "Keep your Direct Lake data up to date" (AutoSync) framing after a
 non-recoverable refresh error and resumes only after a successful on-demand
 refresh. A model that looks "not framed" is often here.
+
+---
+
+## The `planning/` folder
+An audit is a point-in-time record used to decide whether to ship. Write it down with the date and the model state it reflects, so a later re-run can be compared against it.
+
+### Read it before you start
+
+`planning/` is the project's shared memory. Other skills write what they
+learned there, and this skill is expected to pick it up rather than re-derive
+it or contradict it.
+
+Before doing anything else:
+
+1. **List `planning/`.** If it doesn't exist, there's no prior context — carry on.
+2. **Read `planning/INDEX.md`** if present. It's a one-line-per-document table,
+   the cheapest way to see what already exists.
+3. **Read the documents relevant to this task** — see the table below.
+4. **Say what you found and used**, in one line. If a document exists and you
+   deliberately ignored it, say why. Silently ignoring prior work is how two
+   skills end up building contradictory things.
+
+Respect provenance labels in what you read. Documents mark findings *verified*
+vs. *inferred*, and record sample sizes and open questions. Never promote an
+inference to a fact just because it appears in a file — and never treat a
+document's open questions as answered.
+
+Documents can be stale. If one describes a model, database, or report that no
+longer matches what you can observe, **what you can observe wins** — and the
+discrepancy is worth reporting, since it means either the document is out of
+date or something changed unexpectedly.
+
+**Documents worth reading for this skill:**
+
+| Document | Why it matters here |
+|---|---|
+| `requirements-*.md` | tells you the performance and refresh targets the audit should be judged against |
+| `model-review-*.md` | prior structural findings; don't re-report them as new |
+| `dax-optimization-*.md` | a measure may already have been flagged or rewritten |
+
+### Write your output here
+
+```
+planning/direct-lake-audit-<model>.md
+```
+
+Create `planning/` in the project root if it doesn't exist. Slugify the name
+part (lowercase, hyphens).
+
+### Never overwrite
+
+If the target filename exists, write `-2`, `-3` etc. and say the previous
+version was preserved. These documents are a record of what was known when;
+overwriting destroys that.
+
+### Every document starts with this header
+
+```markdown
+> **Written by:** `direct-lake-fallback-checker` · **Date:** <YYYY-MM-DD>
+> **Based on:** <the evidence used — live model, database via MCP, planning/x.md, client brief>
+> **Status:** <draft / reviewed with user / superseded by planning/y.md>
+> **Related:** <sibling planning/ documents>
+```
+
+Without that header a reader can't tell how much to trust the contents or
+whether something newer has replaced it.
+
+### Update the index
+
+Append one line to `planning/INDEX.md` (create it with this header if absent):
+
+```markdown
+# Planning Index
+
+| Date | Document | Written by | Status | Summary |
+|------|----------|------------|--------|---------|
+```
+
+One line, one document, newest last. This is what the next skill — and the
+person running it — reads first.
+
+### Report the path, don't paste the document
+
+Say where it is and give a 3–5 line summary in chat. The document is on disk;
+that's the point of writing it.

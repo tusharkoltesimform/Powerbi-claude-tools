@@ -228,3 +228,88 @@ and the column is a renderable Date/DateTime field.
 **Display names for aggregations** — Use descriptive names like "Total Fights" or "Students", not "Sum of fight_key" or "Count of student_id". Set via `displayName` in the projection or via axis title override.
 
 **Percentage formatting** — Rates stored as decimals (e.g., 0.53) should display as "53%", not "0.53". Set the number format string to `"0%"` or `"0.0%"` on the relevant visual property.
+
+---
+
+## The `planning/` folder
+This skill produces a design contract and touches no report files, so its entire output belongs in `planning/`. `powerbi-report-authoring` reads that brief to build from — writing the brief only into chat means the build step has to re-derive it.
+
+### Read it before you start
+
+`planning/` is the project's shared memory. Other skills write what they
+learned there, and this skill is expected to pick it up rather than re-derive
+it or contradict it.
+
+Before doing anything else:
+
+1. **List `planning/`.** If it doesn't exist, there's no prior context — carry on.
+2. **Read `planning/INDEX.md`** if present. It's a one-line-per-document table,
+   the cheapest way to see what already exists.
+3. **Read the documents relevant to this task** — see the table below.
+4. **Say what you found and used**, in one line. If a document exists and you
+   deliberately ignored it, say why. Silently ignoring prior work is how two
+   skills end up building contradictory things.
+
+Respect provenance labels in what you read. Documents mark findings *verified*
+vs. *inferred*, and record sample sizes and open questions. Never promote an
+inference to a fact just because it appears in a file — and never treat a
+document's open questions as answered.
+
+Documents can be stale. If one describes a model, database, or report that no
+longer matches what you can observe, **what you can observe wins** — and the
+discrepancy is worth reporting, since it means either the document is out of
+date or something changed unexpectedly.
+
+**Documents worth reading for this skill:**
+
+| Document | Why it matters here |
+|---|---|
+| `requirements-*.md` | **read this first** — audience, decisions, and KPIs drive every design choice; designing without it is guessing |
+| `data-discovery-*.md` | candidate KPIs and available dimensions constrain what can be shown |
+| `model-review-*.md` | tells you which measures actually exist to put on a page |
+
+### Write your output here
+
+```
+planning/design-brief-<report>.md
+```
+
+Create `planning/` in the project root if it doesn't exist. Slugify the name
+part (lowercase, hyphens).
+
+### Never overwrite
+
+If the target filename exists, write `-2`, `-3` etc. and say the previous
+version was preserved. These documents are a record of what was known when;
+overwriting destroys that.
+
+### Every document starts with this header
+
+```markdown
+> **Written by:** `powerbi-report-design` · **Date:** <YYYY-MM-DD>
+> **Based on:** <the evidence used — live model, database via MCP, planning/x.md, client brief>
+> **Status:** <draft / reviewed with user / superseded by planning/y.md>
+> **Related:** <sibling planning/ documents>
+```
+
+Without that header a reader can't tell how much to trust the contents or
+whether something newer has replaced it.
+
+### Update the index
+
+Append one line to `planning/INDEX.md` (create it with this header if absent):
+
+```markdown
+# Planning Index
+
+| Date | Document | Written by | Status | Summary |
+|------|----------|------------|--------|---------|
+```
+
+One line, one document, newest last. This is what the next skill — and the
+person running it — reads first.
+
+### Report the path, don't paste the document
+
+Say where it is and give a 3–5 line summary in chat. The document is on disk;
+that's the point of writing it.

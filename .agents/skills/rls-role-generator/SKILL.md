@@ -206,3 +206,89 @@ Run every line against the model. Full "why it leaks → fixed DAX" for L1–L11
 | [`tmdl-roles.md`](references/tmdl-roles.md) | Writing role files — TMDL syntax, member forms, OLS `columnPermission`, TMSL JSON and its omitted-property-deletes trap |
 | [`testing.md`](references/testing.md) | Building or running the test plan — matrix template, mandatory edge cases, Desktop vs Service vs programmatic testing, `evaluate_dax_impersonation` |
 | [`mechanics.md`](references/mechanics.md) | Explaining behaviour or debugging — role combination logic, propagation, bidirectional security, UPN/USERNAME/CUSTOMDATA, what RLS does not protect, performance, Direct Lake, aggregations, composite models |
+
+---
+
+## The `planning/` folder
+
+**The design goes to `planning/`; the TMDL role files still go to the model.** The document holds the plain-English rules, the DAX filter reasoning, the test-user matrix, and the leak-audit findings — the parts a reviewer and an auditor need, and which are not recoverable from the role files alone.
+
+### Read it before you start
+
+`planning/` is the project's shared memory. Other skills write what they
+learned there, and this skill is expected to pick it up rather than re-derive
+it or contradict it.
+
+Before doing anything else:
+
+1. **List `planning/`.** If it doesn't exist, there's no prior context — carry on.
+2. **Read `planning/INDEX.md`** if present. It's a one-line-per-document table,
+   the cheapest way to see what already exists.
+3. **Read the documents relevant to this task** — see the table below.
+4. **Say what you found and used**, in one line. If a document exists and you
+   deliberately ignored it, say why. Silently ignoring prior work is how two
+   skills end up building contradictory things.
+
+Respect provenance labels in what you read. Documents mark findings *verified*
+vs. *inferred*, and record sample sizes and open questions. Never promote an
+inference to a fact just because it appears in a file — and never treat a
+document's open questions as answered.
+
+Documents can be stale. If one describes a model, database, or report that no
+longer matches what you can observe, **what you can observe wins** — and the
+discrepancy is worth reporting, since it means either the document is out of
+date or something changed unexpectedly.
+
+**Documents worth reading for this skill:**
+
+| Document | Why it matters here |
+|---|---|
+| `requirements-*.md` | **phase 7** holds the access rules and licensing context this skill implements |
+| `data-discovery-*.md` | shows whether the user/region mapping tables the design needs actually exist |
+| `model-review-*.md` | relationship directions and calculated tables determine whether RLS can leak |
+
+### Write your output here
+
+```
+planning/rls-design-<model>.md
+```
+
+Create `planning/` in the project root if it doesn't exist. Slugify the name
+part (lowercase, hyphens).
+
+### Never overwrite
+
+If the target filename exists, write `-2`, `-3` etc. and say the previous
+version was preserved. These documents are a record of what was known when;
+overwriting destroys that.
+
+### Every document starts with this header
+
+```markdown
+> **Written by:** `rls-role-generator` · **Date:** <YYYY-MM-DD>
+> **Based on:** <the evidence used — live model, database via MCP, planning/x.md, client brief>
+> **Status:** <draft / reviewed with user / superseded by planning/y.md>
+> **Related:** <sibling planning/ documents>
+```
+
+Without that header a reader can't tell how much to trust the contents or
+whether something newer has replaced it.
+
+### Update the index
+
+Append one line to `planning/INDEX.md` (create it with this header if absent):
+
+```markdown
+# Planning Index
+
+| Date | Document | Written by | Status | Summary |
+|------|----------|------------|--------|---------|
+```
+
+One line, one document, newest last. This is what the next skill — and the
+person running it — reads first.
+
+### Report the path, don't paste the document
+
+Say where it is and give a 3–5 line summary in chat. The document is on disk;
+that's the point of writing it.
